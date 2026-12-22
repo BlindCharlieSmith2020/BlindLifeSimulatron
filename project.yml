@@ -1,0 +1,36 @@
+name: ByEar
+options:
+  bundleIdPrefix: nz.charlie
+  deploymentTarget:
+    iOS: "16.0"
+packages: {}
+targets:
+  ByEar:
+    type: application
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources: [ByEar]
+    info:
+      path: ByEar/Info.plist
+      properties:
+        CFBundleDisplayName: Blind Life Simulatron
+        CFBundleShortVersionString: "7.7.7"
+        CFBundleVersion: "7777"
+        UILaunchStoryboardName: ""
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIBackgroundModes: [audio]
+        NSMicrophoneUsageDescription: "Blind Life Simulatron can listen to your real surroundings and blend them under a scene, only if you turn the microphone layer on."
+        NSCameraUsageDescription: "Blind Life Simulatron uses the camera and LiDAR in LiDAR Room to turn walls, gaps and doorways into sound and haptics. It is a simulator and awareness experience, never a navigation aid."
+        NSMotionUsageDescription: "Blind Life Simulatron uses motion and headphone motion so tilting and turning changes the sound world."
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: nz.charlie.byear
+        MARKETING_VERSION: "7.7.7"
+        CURRENT_PROJECT_VERSION: "7777"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SWIFT_VERSION: "5.0"
+        CODE_SIGNING_ALLOWED: "NO"
