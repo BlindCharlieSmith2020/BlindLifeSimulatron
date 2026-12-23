@@ -111,13 +111,25 @@ final class SceneAudio: ObservableObject {
         reverbUnit.loadFactoryPreset(preset.reverbPreset)
         reverbUnit.wetDryMix = preset.wetDryMix
         eqUnit.bands[0].frequency = preset.lowpassHz
+        // Each player gets its OWN EQ/reverb chain. Connecting two players
+        // to one single-input EQ disconnects the first player, which made
+        // loop.play() throw "player started when in a disconnected state".
+        let eventEQ = AVAudioUnitEQ(numberOfBands: 1)
+        eventEQ.bands[0].filterType = .lowPass
+        eventEQ.bands[0].frequency = preset.lowpassHz
+        eventEQ.bands[0].bypass = false
+        let eventReverb = AVAudioUnitReverb()
+        eventReverb.loadFactoryPreset(preset.reverbPreset)
+        eventReverb.wetDryMix = preset.wetDryMix
         eng.attach(anchor); eng.attach(loop); eng.attach(event); eng.attach(samp)
-        eng.attach(eqUnit); eng.attach(reverbUnit)
+        eng.attach(eqUnit); eng.attach(reverbUnit); eng.attach(eventEQ); eng.attach(eventReverb)
         eng.connect(anchor, to: mixer, format: fmt)
         eng.connect(loop, to: eqUnit, format: fmt)
-        eng.connect(event, to: eqUnit, format: fmt)
         eng.connect(eqUnit, to: reverbUnit, format: fmt)
         eng.connect(reverbUnit, to: mixer, format: fmt)
+        eng.connect(event, to: eventEQ, format: fmt)
+        eng.connect(eventEQ, to: eventReverb, format: fmt)
+        eng.connect(eventReverb, to: mixer, format: fmt)
         eng.connect(samp, to: mixer, format: nil)
         eq = eqUnit; reverb = reverbUnit
         mixer.outputVolume = volume
