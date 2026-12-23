@@ -102,7 +102,17 @@ struct ContentView: View {
                         }
                     }
                     Toggle("Microphone reactive layer", isOn: $micLayer)
-                        .accessibilityHint("Optional. Blends your real surroundings under the scene. Needs microphone permission. Restart the scene after changing.")
+                        .accessibilityHint("Optional. Blends your real surroundings under the scene. Turning this on requests microphone permission. Restart the scene after changing.")
+                        .onChange(of: micLayer) { on in
+                            guard on else { announcer.say("Microphone layer off."); return }
+                            announcer.say("Requesting microphone permission.")
+                            AVAudioSession.sharedInstance().requestRecordPermission { granted in
+                                DispatchQueue.main.async {
+                                    announcer.say(granted ? "Microphone permission granted. Start a scene to hear your real surroundings." : "Microphone permission not granted. In LiveContainer, check Settings, Privacy and Security, Microphone, LiveContainer.")
+                                    if !granted { micLayer = false }
+                                }
+                            }
+                        }
                     Toggle("Sound-to-haptics", isOn: $soundToHaptics)
                         .accessibilityHint("Transforms scene sounds into haptics through the iPhone haptic engine")
                         .onChange(of: soundToHaptics) { AudioToHaptics.shared.enabled = $0 }
